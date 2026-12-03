@@ -1,6 +1,6 @@
 # Winamp Classic Equalizer
 
-[Install with OpenVST Manager](https://github.com/alanmarcero/alan-m-OpenVSTManager/releases/latest)
+[Install with OpenVST Manager](https://github.com/alanmarcero/alan-m-OpenVSTManager-releases/releases/latest)
 
 ## Beta
 
@@ -23,4 +23,4 @@ A familiar 10-band equalizer for shaping tracks in a DAW. Winamp Classic Equaliz
 
 ## Use it in your DAW
 
-Install the VST3 with [OpenVST Manager](https://github.com/alanmarcero/alan-m-OpenVSTManager/releases/latest), or download the latest package from [GitHub Releases](https://github.com/alanmarcero/winamp-classic-equalizer-vst/releases/latest). It is available for VST3-compatible DAWs on macOS and Windows.
+Install the VST3 with [OpenVST Manager](https://github.com/alanmarcero/alan-m-OpenVSTManager-releases/releases/latest), or download the latest package from [GitHub Releases](https://github.com/alanmarcero/winamp-classic-equalizer-vst-releases/releases/latest). It is available for VST3-compatible DAWs on macOS and Windows.
