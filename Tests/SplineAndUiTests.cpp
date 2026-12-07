@@ -71,4 +71,11 @@ TEST_CASE("ClassicEqWindow buttons, quick-set labels, center-snap, and cross-ban
     CHECK(dbl.windowshadeToggled);
     CHECK(window.windowshade());
     CHECK(window.currentHeight() == wce::kShadeHeight);
+
+    CHECK(wce::ClassicEqWindow::hitTestControl(25, 50, false).type == wce::EqControlHit::Type::Slider);
+    CHECK(wce::ClassicEqWindow::hitTestControl(25, 50, false).sliderIndex == 0);
+    CHECK(wce::ClassicEqWindow::hitTestControl(82, 50, false).sliderIndex == 1);
+    CHECK(wce::ClassicEqWindow::hitTestControl(20, 22, false).type == wce::EqControlHit::Type::On);
+    CHECK(wce::ClassicEqWindow::hitTestControl(50, 22, false).type == wce::EqControlHit::Type::Auto);
+    CHECK(wce::ClassicEqWindow::hitTestControl(25, 50, true).type == wce::EqControlHit::Type::None);
 }

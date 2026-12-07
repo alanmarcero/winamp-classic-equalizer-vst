@@ -92,4 +92,16 @@ if(WCE_BUILD_TESTS)
     enable_testing()
     include(Catch)
     catch_discover_tests(core_tests)
+
+    if(WCE_BUILD_PLUGIN)
+        add_executable(wce_plugin_tests Tests/PluginTests.cpp)
+        target_include_directories(wce_plugin_tests PRIVATE Source/Plugin Source/Core)
+        target_link_libraries(wce_plugin_tests PRIVATE
+            WinampClassicEqualizer
+            classic_eq_core
+            juce::juce_audio_processors
+            juce::juce_audio_utils
+            Catch2::Catch2WithMain)
+        catch_discover_tests(wce_plugin_tests)
+    endif()
 endif()

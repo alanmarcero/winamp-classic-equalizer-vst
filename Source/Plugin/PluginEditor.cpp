@@ -66,12 +66,31 @@ juce::Point<int> EqualizerEditor::toWinampCoords(juce::Point<int> localPos) cons
 
 void EqualizerEditor::mouseDown(const juce::MouseEvent& event)
 {
-    if (event.mods.isPopupMenu()) {
+    const int canvasPixelHeight = eqWindow_.currentHeight() * processor_.editorScale.load();
+    if (event.mods.isPopupMenu() || event.mods.isAltDown()) {
+        if (event.position.y < static_cast<float>(canvasPixelHeight)) {
+            const auto pt = toWinampCoords(event.getPosition());
+            const auto hit = wce::ClassicEqWindow::hitTestControl(pt.x, pt.y, eqWindow_.windowshade());
+            if (hit.type == wce::EqControlHit::Type::Slider) {
+                const char* paramId = hit.sliderIndex == 0
+                    ? params::kPreamp
+                    : params::kBands[static_cast<std::size_t>(hit.sliderIndex - 1)];
+                showParamLockMenu(paramId);
+                return;
+            }
+            if (hit.type == wce::EqControlHit::Type::On) {
+                showParamLockMenu(params::kEnabled);
+                return;
+            }
+            if (hit.type == wce::EqControlHit::Type::Auto) {
+                showParamLockMenu(params::kAutoLoad);
+                return;
+            }
+        }
         showOptionsMenu();
         return;
     }
 
-    const int canvasPixelHeight = eqWindow_.currentHeight() * processor_.editorScale.load();
     if (event.position.y >= static_cast<float>(canvasPixelHeight))
         return;
 
@@ -92,7 +111,7 @@ void EqualizerEditor::mouseDown(const juce::MouseEvent& event)
 
 void EqualizerEditor::mouseDrag(const juce::MouseEvent& event)
 {
-    if (!dragging_ || event.mods.isPopupMenu())
+    if (!dragging_ || event.mods.isPopupMenu() || event.mods.isAltDown())
         return;
 
     auto settings = params::readSettings(processor_.parameters);
@@ -141,7 +160,7 @@ void EqualizerEditor::mouseUp(const juce::MouseEvent& event)
 
 void EqualizerEditor::mouseDoubleClick(const juce::MouseEvent& event)
 {
-    if (event.mods.isPopupMenu())
+    if (event.mods.isPopupMenu() || event.mods.isAltDown())
         return;
 
     const auto pt = toWinampCoords(event.getPosition());
@@ -308,6 +327,25 @@ void EqualizerEditor::showOptionsMenu()
         safe->syncFromProcessor(true);
         safe->updateEditorSize();
     });
+    juce::PopupMenu lockMenu;
+    const auto addLockEntry = [&](const char* paramId) {
+        if (auto* param = processor_.parameters.getParameter(paramId)) {
+            const bool locked = processor_.isParamLocked(paramId);
+            lockMenu.addItem(param->getName(64), true, locked, [safe, paramId, locked] {
+                if (safe != nullptr)
+                    safe->processor_.setParamLocked(paramId, !locked);
+            });
+        }
+    };
+    addLockEntry(params::kEnabled);
+    addLockEntry(params::kAutoLoad);
+    addLockEntry(params::kEqType);
+    addLockEntry(params::kFrequencyBands);
+    addLockEntry(params::kLimiter);
+    addLockEntry(params::kPreamp);
+    for (const char* bandId : params::kBands)
+        addLockEntry(bandId);
+    menu.addSubMenu("Lock Param", lockMenu);
     menu.addSeparator();
 
     juce::PopupMenu presets;
@@ -366,11 +404,31 @@ void EqualizerEditor::showOptionsMenu()
     menu.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(this).withMousePosition());
 }
 
+void EqualizerEditor::showParamLockMenu(const char* parameterId)
+{
+    if (processor_.parameters.getParameter(parameterId) == nullptr)
+        return;
+    const juce::Component::SafePointer<EqualizerEditor> safe(this);
+    const bool locked = processor_.isParamLocked(parameterId);
+    juce::PopupMenu menu;
+    menu.addItem("Lock Param", true, locked, [safe, parameterId, locked] {
+        if (safe != nullptr)
+            safe->processor_.setParamLocked(parameterId, !locked);
+    });
+    menu.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(this).withMousePosition());
+}
+
 void EqualizerEditor::addChoiceMenu(juce::PopupMenu& menu, const char* parameterId, const juce::String& title)
 {
     const auto* parameter = dynamic_cast<juce::AudioParameterChoice*>(processor_.parameters.getParameter(parameterId));
     const juce::Component::SafePointer<EqualizerEditor> safe(this);
     juce::PopupMenu submenu;
+    const bool locked = processor_.isParamLocked(parameterId);
+    submenu.addItem("Lock Param", true, locked, [safe, parameterId, locked] {
+        if (safe != nullptr)
+            safe->processor_.setParamLocked(parameterId, !locked);
+    });
+    submenu.addSeparator();
     std::ranges::for_each(std::views::iota(0, parameter->choices.size()), [&](int index) {
         submenu.addItem(parameter->choices[index], true, parameter->getIndex() == index,
                         [safe, parameterId, index] {
@@ -391,10 +449,7 @@ void EqualizerEditor::setParameterIndex(const char* parameterId, int index)
 
 void EqualizerEditor::applyPreset(const wce::EqPreset& preset)
 {
-    auto settings = params::readSettings(processor_.parameters);
-    settings.preamp = preset.preamp;
-    settings.bands = preset.bands;
-    params::applySettings(processor_.parameters, settings);
+    processor_.applyPreset(preset);
     syncFromProcessor(true);
 }
 

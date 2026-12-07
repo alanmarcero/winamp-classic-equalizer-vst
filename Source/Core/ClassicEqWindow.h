@@ -10,6 +10,12 @@
 
 namespace wce {
 
+struct EqControlHit {
+    enum class Type { None, On, Auto, Slider };
+    Type type = Type::None;
+    int sliderIndex = -1; // 0 = preamp, 1..10 = band
+};
+
 struct EqMouseResult {
     bool settingsChanged = false;
     bool openPresetsMenu = false;
@@ -42,6 +48,8 @@ public:
     EqMouseResult mouseDrag(int x, int y, bool shiftHeld, EqSettings& settings);
     EqMouseResult mouseUp(int x, int y, bool shiftHeld, EqSettings& settings);
     EqMouseResult doubleClick(int x, int y);
+
+    static EqControlHit hitTestControl(int x, int y, bool windowshade) noexcept;
 
     // Format songticker status string as in do_sliders (Src/Winamp/Equi.cpp):
     // e.g. "EQ: 70Hz: +0.0 dB" or "EQ: PREAMP: +12.0 dB".

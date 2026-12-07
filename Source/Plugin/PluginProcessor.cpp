@@ -12,6 +12,7 @@ constexpr auto kScaleProperty = "scale";
 constexpr auto kWindowshadeProperty = "windowshade";
 constexpr auto kDefaultPresetProperty = "defaultPresetEqf";
 constexpr auto kUserPresetsProperty = "userPresetsEqf";
+constexpr auto kLockedParamsProperty = "lockedParams";
 
 } // namespace
 
@@ -73,6 +74,14 @@ void EqualizerProcessor::getStateInformation(juce::MemoryBlock& destination)
         const auto userBytes = wce::serializeEqfFile(userPresets_);
         state.setProperty(kUserPresetsProperty,
                           juce::MemoryBlock(userBytes.data(), userBytes.size()).toBase64Encoding(), nullptr);
+
+        juce::StringArray lockedIds;
+        for (const auto& id : lockedParams_)
+            lockedIds.add(id);
+        if (lockedIds.isEmpty())
+            state.removeProperty(kLockedParamsProperty, nullptr);
+        else
+            state.setProperty(kLockedParamsProperty, lockedIds.joinIntoString(","), nullptr);
     }
     state.setProperty(kScaleProperty, editorScale.load(), nullptr);
     state.setProperty(kWindowshadeProperty, windowshade.load(), nullptr);
@@ -123,6 +132,15 @@ void EqualizerProcessor::setStateInformation(const void* data, int sizeInBytes)
     const int scale = state.getProperty(kScaleProperty, editorScale.load());
     editorScale = std::clamp(scale, kMinScale, kMaxScale);
     windowshade = static_cast<bool>(state.getProperty(kWindowshadeProperty, windowshade.load()));
+
+    std::set<juce::String> restoredLocks;
+    const auto lockedProp = state.getProperty(kLockedParamsProperty, {}).toString();
+    for (const auto& token : juce::StringArray::fromTokens(lockedProp, ",", "")) {
+        if (token.isNotEmpty() && parameters.getParameter(token) != nullptr)
+            restoredLocks.insert(token);
+    }
+    const juce::ScopedLock lock(stateLock_);
+    lockedParams_ = std::move(restoredLocks);
 }
 
 bool EqualizerProcessor::setCustomSkinBmp(std::span<const std::uint8_t> bmpBytes)
@@ -192,6 +210,35 @@ std::vector<wce::EqPreset> EqualizerProcessor::userPresets() const
 {
     const juce::ScopedLock lock(stateLock_);
     return userPresets_;
+}
+
+bool EqualizerProcessor::isParamLocked(const juce::String& paramId) const
+{
+    const juce::ScopedLock lock(stateLock_);
+    return lockedParams_.contains(paramId);
+}
+
+void EqualizerProcessor::setParamLocked(const juce::String& paramId, bool locked)
+{
+    if (parameters.getParameter(paramId) == nullptr)
+        return;
+    const juce::ScopedLock lock(stateLock_);
+    if (locked)
+        lockedParams_.insert(paramId);
+    else
+        lockedParams_.erase(paramId);
+}
+
+void EqualizerProcessor::applyPreset(const wce::EqPreset& preset)
+{
+    auto settings = params::readSettings(parameters);
+    if (!isParamLocked(params::kPreamp))
+        settings.preamp = preset.preamp;
+    for (std::size_t i = 0; i < wce::kBandCount; ++i) {
+        if (!isParamLocked(params::kBands[i]))
+            settings.bands[i] = preset.bands[i];
+    }
+    params::applySettings(parameters, settings);
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()

@@ -8,6 +8,7 @@
 
 #include <atomic>
 #include <optional>
+#include <set>
 #include <vector>
 
 class EqualizerProcessor final : public juce::AudioProcessor {
@@ -49,6 +50,10 @@ public:
     bool deleteUserPreset(std::string_view name);
     std::vector<wce::EqPreset> userPresets() const;
 
+    bool isParamLocked(const juce::String& paramId) const;
+    void setParamLocked(const juce::String& paramId, bool locked);
+    void applyPreset(const wce::EqPreset& preset);
+
     // Whole-number zoom of the 275 x 116 EQ window, saved with the project.
     // Default 2x matches Winamp's Doublesize mode (550 x 232).
     static constexpr int kMinScale = 1;
@@ -66,6 +71,7 @@ private:
     std::optional<wce::SkinBitmap> customSkin_;
     wce::EqPreset defaultPreset_ { "Default", wce::kFlatBands, wce::kSliderCenter };
     std::vector<wce::EqPreset> userPresets_;
+    std::set<juce::String> lockedParams_;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(EqualizerProcessor)
 };

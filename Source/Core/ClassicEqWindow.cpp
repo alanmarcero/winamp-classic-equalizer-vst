@@ -400,6 +400,25 @@ EqMouseResult ClassicEqWindow::mouseUp(int x, int y, bool /*shiftHeld*/, EqSetti
     return result;
 }
 
+EqControlHit ClassicEqWindow::hitTestControl(int x, int y, bool windowshade) noexcept
+{
+    if (!windowshade) {
+        constexpr int kTop = 39;
+        constexpr int kBottom = 98;
+        constexpr int kWidth = 33 - 21;
+        for (int which = 0; which < kSliderCount; ++which) {
+            const int xoffs = sliderX(which);
+            if (inRegion(x, y, xoffs, kTop, xoffs + kWidth, kBottom))
+                return { EqControlHit::Type::Slider, which };
+        }
+        if (inRegion(x, y, 14, 18, 14 + 24, 18 + 12))
+            return { EqControlHit::Type::On, -1 };
+        if (inRegion(x, y, 14 + 25, 18, 14 + 25 + 33, 18 + 12))
+            return { EqControlHit::Type::Auto, -1 };
+    }
+    return {};
+}
+
 EqMouseResult ClassicEqWindow::doubleClick(int x, int y)
 {
     EqMouseResult result;

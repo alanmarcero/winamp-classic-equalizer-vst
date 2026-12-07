@@ -28,6 +28,7 @@ private:
 
     void showPresetsMenu();
     void showOptionsMenu();
+    void showParamLockMenu(const char* parameterId);
     void addChoiceMenu(juce::PopupMenu& menu, const char* parameterId, const juce::String& title);
     void setParameterIndex(const char* parameterId, int index);
     void applyPreset(const wce::EqPreset& preset);
