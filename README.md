@@ -1,26 +1,54 @@
 # Winamp Classic Equalizer
 
-[Install with OpenVST Manager](https://github.com/alanmarcero/alan-m-OpenVSTManager-releases/releases/latest)
+Ten-band graphic equalizer modeled on Winamp's classic Equalizer window as a VST3 plugin, reproducing the 275 x 116 interface, spline response graph, Windowshade mode, skin loading, `.eqf` presets, and both Winamp EQ DSP engines.
 
-## Beta
+[Download latest release](https://github.com/alanmarcero/winamp-classic-equalizer-vst-releases/releases/latest) | [Install with OpenVST Manager](https://github.com/alanmarcero/alan-m-OpenVSTManager-releases/releases/latest) | [All plugins](https://alanmarcero.com/plugins)
 
-All of these plugins are in beta. The macOS and Linux builds are not up to date, so the Windows build is the one to use for now. A plugin can change dramatically from one release to the next, but the goal is for each one to keep getting better.
-
-A familiar 10-band equalizer for shaping tracks in a DAW. Winamp Classic Equalizer brings the look and hands-on feel of Winamp’s original equalizer to music production, with the controls needed for quick tone changes and detailed balancing.
-
-![Winamp Classic Equalizer](docs/screenshots/preview.png)
+![Winamp Classic Equalizer VST3 editor](docs/screenshots/preview.png)
 
 ## Features
 
-- Shape a sound with ten frequency bands and a separate preamp control.
-- Choose the classic Winamp frequency layout or an ISO frequency layout.
-- Switch between Winamp’s 4Front and Constant-Q equalizer tones.
-- Use 18 built-in presets, including familiar genre and listening curves.
-- Load and save Winamp equalizer presets.
-- View changes on the response graph, drag across bands, or set all bands to a quick gain curve.
-- Load a classic Winamp skin, use Windowshade mode, and resize the window from 1× to 5×.
-- Save settings with the DAW project and automate the main sound controls.
+- Two selectable Winamp EQ DSP engines:
+  - 4Front EQ10 (default): 10 cascaded resonator bands (`Q = 1.41`, asymmetric `Q * 2.0` boost and `Q * 0.5` cut) with Winamp's per-channel dynamic peak limiter (`0.930` threshold, `700 ms` release).
+  - Constant-Q EQ (`benskiQ`): 10 cascaded peaking biquads (`Q = 1.41`) using a bilinear transform with frequency pre-warping and optional peak limiter protection.
+- Two selectable 10-band frequency tables:
+  - Winamp bands: `70, 180, 320, 600, 1000, 3000, 6000, 12000, 14000, 16000 Hz`.
+  - ISO standard bands: `31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000 Hz`.
+- Preamp and 10 band sliders following Winamp's 64-step asymmetric -12 to +12 dB curve (`0..63`, centered at `31 = 0 dB`) with center-snap detent, cross-band drag sweep, and `+12 dB` / `0 dB` / `-12 dB` quick set targets.
+- 18 built-in classic Winamp presets (Classical, Club, Dance, Flat, Full Bass, Full Bass & Treble, Full Treble, Laptop speakers/headphones, Large hall, Live, Party, Pop, Reggae, Rock, Ska, Soft, Soft Rock, Techno), user presets, and binary `.eqf` / `Winamp.q1` import and export.
+- Classic 275 x 116 UI with 113 x 19 Kochanek-Bartels spline graph, ON and AUTO toggles, Windowshade mode (275 x 14), custom `eqmain.bmp` Winamp skin loading, integer zoom from 1x to 5x (default 2x), and Right/Alt-click parameter locking.
+- Host automation and full DAW session state recall for EQ type, frequency layout, limiter toggle, ON/AUTO switches, preamp, and all 10 bands.
 
-## Use it in your DAW
+## Formats and platforms
 
-Install the VST3 with [OpenVST Manager](https://github.com/alanmarcero/alan-m-OpenVSTManager-releases/releases/latest), or download the latest package from [GitHub Releases](https://github.com/alanmarcero/winamp-classic-equalizer-vst-releases/releases/latest). It is available for VST3-compatible DAWs on macOS and Windows.
+| Platform | CMake target | Prebuilt GitHub release |
+| --- | --- | --- |
+| Windows x64 | VST3 | `WinampClassicEqualizer-VST3-Windows.zip` |
+| macOS | VST3 | Build from source |
+| Linux | VST3 | Build from source |
+
+All plugins in this suite are in beta. macOS and Linux release builds are not kept up to date yet, so the Windows x64 build is the current prebuilt download. Features and UI layouts can change between releases.
+
+## Build from source
+
+Requires CMake 3.22 or newer and a C++20 compiler. CMake fetches JUCE 8.0.9 and Catch2 v3.9.1 automatically via `FetchContent`.
+
+```sh
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+```
+
+To build and test only the `classic_eq_core` library without JUCE:
+
+```sh
+cmake -B build-core -DCMAKE_BUILD_TYPE=Release -DWCE_BUILD_PLUGIN=OFF
+cmake --build build-core --parallel
+ctest --test-dir build-core --output-on-failure
+```
+
+## Provenance and private use notice
+
+This plugin is inspired by Winamp and is an independent C++20 redevelopment that does not redistribute Winamp source code. The Winamp source release (mirrored at [alexfreud/winamp](https://github.com/alexfreud/winamp), branch `community`, commit `0954e03`) was used strictly as a behavioral reference for `eq10dsp`, `benskiQ`, `In.cpp`, `Eq.cpp`, `Equi.cpp`, `draw_eq.cpp`, `plush/SPLINE.C`, and `WinampAttributes.cpp`.
+
+Intended for private use only. JUCE and Catch2 remain under their respective licenses.
