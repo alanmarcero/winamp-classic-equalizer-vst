@@ -38,7 +38,7 @@ if(WCE_BUILD_PLUGIN)
         PRODUCT_NAME "Winamp Classic Equalizer"
         PLUGIN_MANUFACTURER_CODE Amrc
         PLUGIN_CODE Wceq
-        FORMATS VST3
+        FORMATS VST3 Standalone
         VST3_CATEGORIES Fx EQ
         IS_SYNTH FALSE
         NEEDS_MIDI_INPUT FALSE
