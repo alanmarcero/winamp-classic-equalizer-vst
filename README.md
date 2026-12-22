@@ -49,6 +49,6 @@ ctest --test-dir build-core --output-on-failure
 
 ## Provenance and private use notice
 
-This plugin is inspired by Winamp and is an independent C++20 redevelopment that does not redistribute Winamp source code. The Winamp source release (mirrored at [alexfreud/winamp](https://github.com/alexfreud/winamp), branch `community`, commit `0954e03`) was used strictly as a behavioral reference for `eq10dsp`, `benskiQ`, `In.cpp`, `Eq.cpp`, `Equi.cpp`, `draw_eq.cpp`, `plush/SPLINE.C`, and `WinampAttributes.cpp`.
+This plugin is an independent C++20 redevelopment of Winamp's classic equalizer that does not redistribute Winamp source code. The Winamp source release (mirrored at [alexfreud/winamp](https://github.com/alexfreud/winamp), branch `community`, commit `0954e03`) was used strictly as a behavioral reference for `eq10dsp`, `benskiQ`, `In.cpp`, `Eq.cpp`, `Equi.cpp`, `draw_eq.cpp`, `plush/SPLINE.C`, and `WinampAttributes.cpp`.
 
 Intended for private use only. JUCE and Catch2 remain under their respective licenses.
