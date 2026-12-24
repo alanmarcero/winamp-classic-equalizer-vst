@@ -15,7 +15,7 @@ Ten-band graphic equalizer modeled on Winamp's classic Equalizer window as a VST
   - Winamp bands: `70, 180, 320, 600, 1000, 3000, 6000, 12000, 14000, 16000 Hz`.
   - ISO standard bands: `31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000 Hz`.
 - Preamp and 10 band sliders following Winamp's 64-step asymmetric -12 to +12 dB curve (`0..63`, centered at `31 = 0 dB`) with center-snap detent, cross-band drag sweep, and `+12 dB` / `0 dB` / `-12 dB` quick set targets.
-- 18 built-in classic Winamp presets (Classical, Club, Dance, Flat, Full Bass, Full Bass & Treble, Full Treble, Laptop speakers/headphones, Large hall, Live, Party, Pop, Reggae, Rock, Ska, Soft, Soft Rock, Techno), user presets, and binary `.eqf` / `Winamp.q1` import and export.
+- 18 built-in classic Winamp presets (Classical, Club, Dance, Flat, Full Bass, Full Bass & Treble, Full Treble, Laptop speakers/headphones, Large hall, Live, Party, Pop, Reggae, Rock, Ska, Soft, Soft Rock, Techno), user presets, binary `.eqf` / `Winamp.q1` import, and single-preset `.eqf` export.
 - Classic 275 x 116 UI with 113 x 19 Kochanek-Bartels spline graph, ON and AUTO toggles, Windowshade mode (275 x 14), custom `eqmain.bmp` Winamp skin loading, integer zoom from 1x to 5x (default 2x), and Right/Alt-click parameter locking.
 - Host automation and full DAW session state recall for EQ type, frequency layout, limiter toggle, ON/AUTO switches, preamp, and all 10 bands.
 
