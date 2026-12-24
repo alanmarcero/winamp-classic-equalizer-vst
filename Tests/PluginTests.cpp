@@ -51,3 +51,13 @@ TEST_CASE("Band parameter names do not name a frequency")
     for (int i = 0; i < wce::kBandCount; ++i)
         CHECK(processor.parameters.getParameter(params::kBands[static_cast<size_t>(i)])->getName(64) == "Band " + juce::String(i + 1));
 }
+
+TEST_CASE("State restore snaps a raw host value on a bool parameter")
+{
+    EqualizerProcessor saved, restored;
+    juce::MemoryBlock state;
+    saved.getStateInformation(state);
+    restored.parameters.getParameter(params::kEnabled)->setValueNotifyingHost(0.6f);
+    restored.setStateInformation(state.getData(), static_cast<int>(state.getSize()));
+    CHECK(restored.parameters.getParameter(params::kEnabled)->getValue() == 1.0f);
+}

@@ -4,6 +4,7 @@
 #include "PluginEditor.h"
 
 #include <algorithm>
+#include <cmath>
 
 namespace {
 
@@ -97,6 +98,10 @@ void EqualizerProcessor::setStateInformation(const void* data, int sizeInBytes)
 
     const auto state = juce::ValueTree::fromXml(*xml);
     parameters.replaceState(state);
+    // replaceState skips a bool whose snapped value already matches, so a raw host value such as 0.6 stays.
+    for (auto* parameter : getParameters())
+        if (dynamic_cast<juce::AudioParameterBool*>(parameter) != nullptr && parameter->getValue() != std::round(parameter->getValue()))
+            parameter->setValue(std::round(parameter->getValue()));
 
     const auto skinB64 = state.getProperty(kSkinBmpProperty).toString();
     if (skinB64.isNotEmpty()) {
