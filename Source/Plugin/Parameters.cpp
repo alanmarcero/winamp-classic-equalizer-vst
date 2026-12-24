@@ -10,16 +10,16 @@ namespace params {
 namespace {
 
 constexpr std::array<const char*, wce::kBandCount> kBandNames {
-    "Band 1 (70 Hz)",
-    "Band 2 (180 Hz)",
-    "Band 3 (320 Hz)",
-    "Band 4 (600 Hz)",
-    "Band 5 (1 kHz)",
-    "Band 6 (3 kHz)",
-    "Band 7 (6 kHz)",
-    "Band 8 (12 kHz)",
-    "Band 9 (14 kHz)",
-    "Band 10 (16 kHz)",
+    "Band 1",
+    "Band 2",
+    "Band 3",
+    "Band 4",
+    "Band 5",
+    "Band 6",
+    "Band 7",
+    "Band 8",
+    "Band 9",
+    "Band 10",
 };
 
 juce::String formatSliderDb(int paramValue, int)

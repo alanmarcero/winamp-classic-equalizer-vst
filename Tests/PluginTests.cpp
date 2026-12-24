@@ -44,3 +44,10 @@ TEST_CASE("EqualizerProcessor parameter locking preserves locked bands and persi
     CHECK(restored.isParamLocked(params::kEnabled));
     CHECK_FALSE(restored.isParamLocked(params::kBands[9]));
 }
+
+TEST_CASE("Band parameter names do not name a frequency")
+{
+    EqualizerProcessor processor;
+    for (int i = 0; i < wce::kBandCount; ++i)
+        CHECK(processor.parameters.getParameter(params::kBands[static_cast<size_t>(i)])->getName(64) == "Band " + juce::String(i + 1));
+}
