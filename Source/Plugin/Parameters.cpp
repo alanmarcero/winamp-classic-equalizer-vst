@@ -31,6 +31,15 @@ juce::String formatSliderDb(int paramValue, int)
     return juce::String(buf);
 }
 
+int parseSliderDb(const juce::String& text)
+{
+    const double db = std::clamp(text.trim().getDoubleValue(), -12.0, 12.0);
+    const double offset = db >= 0.0 ? (-db / 12.0) * 31.0 : (-db / 12.0) * 32.0;
+    const int pos = std::clamp(wce::kSliderCenter + static_cast<int>(std::lround(offset)),
+                               wce::kSliderMin, wce::kSliderMax);
+    return posToParamValue(pos);
+}
+
 std::unique_ptr<juce::AudioParameterChoice> choice(const char* id, const char* name,
                                                    const juce::StringArray& labels, int defaultIndex)
 {
@@ -39,7 +48,9 @@ std::unique_ptr<juce::AudioParameterChoice> choice(const char* id, const char* n
 
 std::unique_ptr<juce::AudioParameterInt> sliderParam(const char* id, const char* name, int defaultPos)
 {
-    const auto attributes = juce::AudioParameterIntAttributes().withStringFromValueFunction(formatSliderDb);
+    const auto attributes = juce::AudioParameterIntAttributes()
+                                .withStringFromValueFunction(formatSliderDb)
+                                .withValueFromStringFunction(parseSliderDb);
     return std::make_unique<juce::AudioParameterInt>(
         juce::ParameterID { id, 1 }, name, wce::kSliderMin, wce::kSliderMax, posToParamValue(defaultPos), attributes);
 }

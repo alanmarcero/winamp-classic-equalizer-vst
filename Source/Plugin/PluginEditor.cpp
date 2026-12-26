@@ -16,14 +16,17 @@ EqualizerEditor::EqualizerEditor(EqualizerProcessor& owner)
     : AudioProcessorEditor(owner)
     , processor_(owner)
 {
-    settingsButton_.onClick = [this] { showOptionsMenu(); };
+    settingsButton_.onClick = [this] { showOptionsMenu(&settingsButton_); };
     settingsButton_.setButtonText("EQ Options & Presets");
+    settingsButton_.setTitle("EQ Options and Presets");
+    settingsButton_.setTooltip("Open equalizer mode, frequency band set, limiter, presets (.eqf), eqmain.bmp skin, Windowshade, and 1x-5x scale menu.");
     addAndMakeVisible(settingsButton_);
 
     versionLabel_.setText("v" JucePlugin_VersionString, juce::dontSendNotification);
     versionLabel_.setJustificationType(juce::Justification::centred);
     versionLabel_.setColour(juce::Label::textColourId, juce::Colours::lightgrey);
     versionLabel_.setFont(juce::FontOptions(11.0f));
+    versionLabel_.setInterceptsMouseClicks(false, false);
     addAndMakeVisible(versionLabel_);
 
     eqWindow_.setCustomSkin(processor_.customSkin());
@@ -34,6 +37,12 @@ EqualizerEditor::EqualizerEditor(EqualizerProcessor& owner)
     updateEditorSize();
 
     startTimerHz(kUiRefreshHz);
+}
+
+EqualizerEditor::~EqualizerEditor()
+{
+    stopTimer();
+    endSliderGesture();
 }
 
 void EqualizerEditor::paint(juce::Graphics& g)
@@ -64,9 +73,52 @@ juce::Point<int> EqualizerEditor::toWinampCoords(juce::Point<int> localPos) cons
     };
 }
 
+juce::String EqualizerEditor::getTooltip()
+{
+    const auto local = getMouseXYRelative();
+    const int scale = std::max(1, processor_.editorScale.load());
+    const int canvasPixelHeight = eqWindow_.currentHeight() * scale;
+    if (local.y < 0 || local.y >= canvasPixelHeight || local.x < 0 || local.x >= wce::kWindowWidth * scale)
+        return {};
+
+    const auto pt = toWinampCoords(local);
+    if (pt.x >= 253 && pt.x < 264 && pt.y >= 3 && pt.y <= 12)
+        return "Toggle Windowshade compact titlebar mode.";
+    if (pt.y <= 14)
+        return "Double-click titlebar to toggle Windowshade compact mode; right-click for EQ options and 1x-5x scale.";
+
+    const auto hit = wce::ClassicEqWindow::hitTestControl(pt.x, pt.y, eqWindow_.windowshade());
+    if (hit.type == wce::EqControlHit::Type::Slider) {
+        const auto settings = params::readSettings(processor_.parameters);
+        const int pos = hit.sliderIndex == 0
+            ? settings.preamp
+            : settings.bands[static_cast<std::size_t>(hit.sliderIndex - 1)];
+        return juce::String(wce::ClassicEqWindow::formatSliderStatus(hit.sliderIndex, pos, settings.frequencies))
+             + " (Shift-drag bypasses 0 dB detent; double-click resets to 0 dB; right-click to lock or enter value).";
+    }
+    if (hit.type == wce::EqControlHit::Type::On)
+        return "Toggle Equalizer ON/OFF. Right-click to lock.";
+    if (hit.type == wce::EqControlHit::Type::Auto)
+        return "Toggle AUTO preset load state. Right-click to lock.";
+    if (!eqWindow_.windowshade()) {
+        if (pt.x >= 217 && pt.x <= 261 && pt.y >= 18 && pt.y <= 30)
+            return "Open EQ presets menu (load/save presets and .eqf files).";
+        if (pt.x >= 42 && pt.x <= 67 && pt.y >= 33 && pt.y <= 42)
+            return "Set all 10 EQ bands to +12 dB.";
+        if (pt.x >= 42 && pt.x <= 67 && pt.y >= 65 && pt.y <= 74)
+            return "Reset all 10 EQ bands to 0 dB.";
+        if (pt.x >= 42 && pt.x <= 67 && pt.y >= 92 && pt.y <= 101)
+            return "Set all 10 EQ bands to -12 dB.";
+        if (pt.x >= wce::kGraphLeft && pt.x < wce::kGraphLeft + wce::kGraphWidth
+            && pt.y >= wce::kGraphTop && pt.y < wce::kGraphTop + wce::kGraphHeight)
+            return "EQ spline curve and preamp reference line.";
+    }
+    return "Classic 10-band equalizer. Right-click for EQ mode, presets, skins, and 1x-5x scale.";
+}
+
 void EqualizerEditor::mouseDown(const juce::MouseEvent& event)
 {
-    const int canvasPixelHeight = eqWindow_.currentHeight() * processor_.editorScale.load();
+    const int canvasPixelHeight = eqWindow_.currentHeight() * std::max(1, processor_.editorScale.load());
     if (event.mods.isPopupMenu() || event.mods.isAltDown()) {
         if (event.position.y < static_cast<float>(canvasPixelHeight)) {
             const auto pt = toWinampCoords(event.getPosition());
@@ -75,15 +127,15 @@ void EqualizerEditor::mouseDown(const juce::MouseEvent& event)
                 const char* paramId = hit.sliderIndex == 0
                     ? params::kPreamp
                     : params::kBands[static_cast<std::size_t>(hit.sliderIndex - 1)];
-                showParamLockMenu(paramId);
+                showParamLockMenu(paramId, true);
                 return;
             }
             if (hit.type == wce::EqControlHit::Type::On) {
-                showParamLockMenu(params::kEnabled);
+                showParamLockMenu(params::kEnabled, false);
                 return;
             }
             if (hit.type == wce::EqControlHit::Type::Auto) {
-                showParamLockMenu(params::kAutoLoad);
+                showParamLockMenu(params::kAutoLoad, false);
                 return;
             }
         }
@@ -94,6 +146,7 @@ void EqualizerEditor::mouseDown(const juce::MouseEvent& event)
     if (event.position.y >= static_cast<float>(canvasPixelHeight))
         return;
 
+    endSliderGesture();
     dragging_ = true;
     auto settings = params::readSettings(processor_.parameters);
     const auto pt = toWinampCoords(event.getPosition());
@@ -135,6 +188,7 @@ void EqualizerEditor::mouseUp(const juce::MouseEvent& event)
     if (!dragging_)
         return;
     dragging_ = false;
+    endSliderGesture();
     settingsButton_.setButtonText("EQ Options & Presets");
 
     auto settings = params::readSettings(processor_.parameters);
@@ -163,7 +217,21 @@ void EqualizerEditor::mouseDoubleClick(const juce::MouseEvent& event)
     if (event.mods.isPopupMenu() || event.mods.isAltDown())
         return;
 
+    const int canvasPixelHeight = eqWindow_.currentHeight() * std::max(1, processor_.editorScale.load());
+    if (event.position.y >= static_cast<float>(canvasPixelHeight))
+        return;
+
     const auto pt = toWinampCoords(event.getPosition());
+    const auto hit = wce::ClassicEqWindow::hitTestControl(pt.x, pt.y, eqWindow_.windowshade());
+    if (hit.type == wce::EqControlHit::Type::Slider) {
+        const char* paramId = hit.sliderIndex == 0
+            ? params::kPreamp
+            : params::kBands[static_cast<std::size_t>(hit.sliderIndex - 1)];
+        setParameterIndex(paramId, params::posToParamValue(wce::kSliderCenter));
+        syncFromProcessor(true);
+        return;
+    }
+
     const auto result = eqWindow_.doubleClick(pt.x, pt.y);
     if (result.windowshadeToggled) {
         processor_.windowshade = eqWindow_.windowshade();
@@ -201,16 +269,46 @@ void EqualizerEditor::syncFromProcessor(bool forceRender)
     repaint();
 }
 
+void EqualizerEditor::beginSliderGesture(const char* parameterId)
+{
+    if (activeGestureParamId_ == parameterId)
+        return;
+    endSliderGesture();
+    if (parameterId == nullptr)
+        return;
+    if (auto* parameter = processor_.parameters.getParameter(parameterId)) {
+        parameter->beginChangeGesture();
+        activeGestureParamId_ = parameterId;
+    }
+}
+
+void EqualizerEditor::endSliderGesture()
+{
+    if (activeGestureParamId_ == nullptr)
+        return;
+    if (auto* parameter = processor_.parameters.getParameter(activeGestureParamId_))
+        parameter->endChangeGesture();
+    activeGestureParamId_ = nullptr;
+}
+
 void EqualizerEditor::applySliderChange(int activeSlider, const wce::EqSettings& updated)
 {
     if (activeSlider == 0) {
-        setParameterIndex(params::kPreamp, params::posToParamValue(updated.preamp));
-    } else if (activeSlider >= 1 && activeSlider <= wce::kBandCount) {
-        const auto idx = static_cast<std::size_t>(activeSlider - 1);
-        setParameterIndex(params::kBands[idx], params::posToParamValue(updated.bands[idx]));
-    } else {
-        params::applySettings(processor_.parameters, updated);
+        beginSliderGesture(params::kPreamp);
+        if (auto* parameter = processor_.parameters.getParameter(params::kPreamp))
+            parameter->setValueNotifyingHost(parameter->convertTo0to1(static_cast<float>(params::posToParamValue(updated.preamp))));
+        return;
     }
+    if (activeSlider >= 1 && activeSlider <= wce::kBandCount) {
+        const auto idx = static_cast<std::size_t>(activeSlider - 1);
+        const char* paramId = params::kBands[idx];
+        beginSliderGesture(paramId);
+        if (auto* parameter = processor_.parameters.getParameter(paramId))
+            parameter->setValueNotifyingHost(parameter->convertTo0to1(static_cast<float>(params::posToParamValue(updated.bands[idx]))));
+        return;
+    }
+    endSliderGesture();
+    params::applySettings(processor_.parameters, updated);
 }
 
 void EqualizerEditor::renderImage()
@@ -297,7 +395,7 @@ void EqualizerEditor::showPresetsMenu()
     menu.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(this).withTargetScreenArea({ anchor.x, anchor.y, 1, 1 }));
 }
 
-void EqualizerEditor::showOptionsMenu()
+void EqualizerEditor::showOptionsMenu(juce::Component* targetButton)
 {
     const auto settings = params::readSettings(processor_.parameters);
     const juce::Component::SafePointer<EqualizerEditor> safe(this);
@@ -401,10 +499,43 @@ void EqualizerEditor::showOptionsMenu()
         });
     menu.addSubMenu("Size", size);
 
-    menu.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(this).withMousePosition());
+    const auto options = targetButton != nullptr
+        ? juce::PopupMenu::Options().withTargetComponent(targetButton)
+        : juce::PopupMenu::Options().withTargetComponent(this).withMousePosition();
+    menu.showMenuAsync(options);
 }
 
-void EqualizerEditor::showParamLockMenu(const char* parameterId)
+void EqualizerEditor::showValueEntryDialog(const char* parameterId)
+{
+    auto* param = processor_.parameters.getParameter(parameterId);
+    if (param == nullptr)
+        return;
+    auto* dialog = new juce::AlertWindow("Enter Value (dB)", param->getName(128),
+                                         juce::MessageBoxIconType::NoIcon, this);
+    dialog->addTextEditor("value", param->getCurrentValueAsText(), "dB (-12.0 to +12.0)");
+    dialog->addButton("OK", 1, juce::KeyPress(juce::KeyPress::returnKey));
+    dialog->addButton("Cancel", 0, juce::KeyPress(juce::KeyPress::escapeKey));
+    const juce::Component::SafePointer<EqualizerEditor> safe(this);
+    const juce::Component::SafePointer<juce::AlertWindow> safeDialog(dialog);
+    dialog->enterModalState(true, juce::ModalCallbackFunction::create(
+        [safe, safeDialog, parameterId](int modalResult) {
+            if (modalResult != 1 || safe == nullptr || safeDialog == nullptr)
+                return;
+            auto* p = safe->processor_.parameters.getParameter(parameterId);
+            auto* editor = safeDialog->getTextEditor("value");
+            if (p == nullptr || editor == nullptr)
+                return;
+            const auto typed = editor->getText().trim();
+            if (typed.isEmpty())
+                return;
+            p->beginChangeGesture();
+            p->setValueNotifyingHost(juce::jlimit(0.0f, 1.0f, p->getValueForText(typed)));
+            p->endChangeGesture();
+            safe->syncFromProcessor(true);
+        }), true);
+}
+
+void EqualizerEditor::showParamLockMenu(const char* parameterId, bool isSliderParam)
 {
     if (processor_.parameters.getParameter(parameterId) == nullptr)
         return;
@@ -415,6 +546,19 @@ void EqualizerEditor::showParamLockMenu(const char* parameterId)
         if (safe != nullptr)
             safe->processor_.setParamLocked(parameterId, !locked);
     });
+    if (isSliderParam) {
+        menu.addSeparator();
+        menu.addItem("Reset to 0.0 dB", [safe, parameterId] {
+            if (safe == nullptr)
+                return;
+            safe->setParameterIndex(parameterId, params::posToParamValue(wce::kSliderCenter));
+            safe->syncFromProcessor(true);
+        });
+        menu.addItem("Enter Value...", [safe, parameterId] {
+            if (safe != nullptr)
+                safe->showValueEntryDialog(parameterId);
+        });
+    }
     menu.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(this).withMousePosition());
 }
 
@@ -525,7 +669,7 @@ void EqualizerEditor::chooseSkinBmp()
 
 void EqualizerEditor::setScale(int scale)
 {
-    processor_.editorScale = scale;
+    processor_.editorScale = std::clamp(scale, EqualizerProcessor::kMinScale, EqualizerProcessor::kMaxScale);
     updateEditorSize();
 }
 
