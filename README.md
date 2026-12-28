@@ -2,7 +2,7 @@
 
 Ten-band graphic equalizer modeled on Winamp's classic Equalizer window as a VST3 plugin, reproducing the 275 x 116 interface, spline response graph, Windowshade mode, skin loading, `.eqf` presets, and both Winamp EQ DSP engines.
 
-[Download latest release](https://github.com/alanmarcero/winamp-classic-equalizer-vst/releases/latest) | [Install with OpenVST Manager](https://github.com/alanmarcero/alan-m-OpenVSTManager-releases/releases/latest) | [All plugins](https://alanmarcero.com/plugins)
+[Download latest release](https://github.com/alanmarcero/winamp-classic-equalizer-vst/releases/latest) | [Install with OpenVST Manager](https://github.com/alanmarcero/alan-m-OpenVSTManager/releases/latest) | [All plugins](https://alanmarcero.com/plugins)
 
 ![Winamp Classic Equalizer VST3 editor](docs/screenshots/preview.png)
 
@@ -21,7 +21,7 @@ Ten-band graphic equalizer modeled on Winamp's classic Equalizer window as a VST
 
 ## Installation
 
-Recommended: install and keep the plugin updated with [OpenVST Manager](https://github.com/alanmarcero/alan-m-OpenVSTManager-releases/releases/latest).
+Recommended: install and keep the plugin updated with [OpenVST Manager](https://github.com/alanmarcero/alan-m-OpenVSTManager/releases/latest).
 
 Manual install on Windows x64:
 
