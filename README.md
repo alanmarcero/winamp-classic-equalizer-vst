@@ -2,7 +2,7 @@
 
 Ten-band graphic equalizer modeled on Winamp's classic Equalizer window as a VST3 plugin, reproducing the 275 x 116 interface, spline response graph, Windowshade mode, skin loading, `.eqf` presets, and both Winamp EQ DSP engines.
 
-[Download latest release](https://github.com/alanmarcero/winamp-classic-equalizer-vst-releases/releases/latest) | [Install with OpenVST Manager](https://github.com/alanmarcero/alan-m-OpenVSTManager-releases/releases/latest) | [All plugins](https://alanmarcero.com/plugins)
+[Download latest release](https://github.com/alanmarcero/winamp-classic-equalizer-vst/releases/latest) | [Install with OpenVST Manager](https://github.com/alanmarcero/alan-m-OpenVSTManager-releases/releases/latest) | [All plugins](https://alanmarcero.com/plugins)
 
 ![Winamp Classic Equalizer VST3 editor](docs/screenshots/preview.png)
 
@@ -18,6 +18,24 @@ Ten-band graphic equalizer modeled on Winamp's classic Equalizer window as a VST
 - 18 built-in classic Winamp presets (Classical, Club, Dance, Flat, Full Bass, Full Bass & Treble, Full Treble, Laptop speakers/headphones, Large hall, Live, Party, Pop, Reggae, Rock, Ska, Soft, Soft Rock, Techno), user presets, binary `.eqf` / `Winamp.q1` import, and single-preset `.eqf` export.
 - Classic 275 x 116 UI with 113 x 19 Kochanek-Bartels spline graph, ON and AUTO toggles, Windowshade mode (275 x 14), custom `eqmain.bmp` Winamp skin loading, integer zoom from 1x to 5x (default 2x), and Right/Alt-click parameter locking.
 - Host automation and full DAW session state recall for EQ type, frequency layout, limiter toggle, ON/AUTO switches, preamp, and all 10 bands.
+
+## Installation
+
+Recommended: install and keep the plugin updated with [OpenVST Manager](https://github.com/alanmarcero/alan-m-OpenVSTManager-releases/releases/latest).
+
+Manual install on Windows x64:
+
+1. Download `WinampClassicEqualizer-VST3-Windows.zip` from the [latest release](https://github.com/alanmarcero/winamp-classic-equalizer-vst/releases/latest).
+2. Extract `Winamp Classic Equalizer.vst3` into `C:\Program Files\Common Files\VST3\`.
+3. Rescan VST3 plugins in your DAW.
+
+Standard VST3 folders if installing on other platforms:
+
+| Platform | Format | Default folder |
+| --- | --- | --- |
+| Windows | VST3 | `C:\Program Files\Common Files\VST3\` |
+| macOS | VST3 | `~/Library/Audio/Plug-Ins/VST3/` |
+| Linux | VST3 | `~/.vst3/` |
 
 ## Formats and platforms
 
