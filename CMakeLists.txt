@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(WinampClassicEqualizer VERSION 1.2.7 LANGUAGES C CXX)
+project(openClassicEQ VERSION 1.3.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -33,9 +33,9 @@ if(WCE_BUILD_PLUGIN)
         GIT_SHALLOW TRUE)
     FetchContent_MakeAvailable(juce)
 
-    juce_add_plugin(WinampClassicEqualizer
+    juce_add_plugin(openClassicEQ
         COMPANY_NAME "Alan Marcero"
-        PRODUCT_NAME "Winamp Classic Equalizer"
+        PRODUCT_NAME "openClassicEQ"
         PLUGIN_MANUFACTURER_CODE Amrc
         PLUGIN_CODE Wceq
         FORMATS VST3 Standalone
@@ -48,18 +48,18 @@ if(WCE_BUILD_PLUGIN)
         COPY_PLUGIN_AFTER_BUILD FALSE
         ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/assets/icon.png")
 
-    target_sources(WinampClassicEqualizer PRIVATE
+    target_sources(openClassicEQ PRIVATE
         Source/Plugin/Parameters.cpp
         Source/Plugin/PluginEditor.cpp
         Source/Plugin/PluginProcessor.cpp)
 
-    target_compile_definitions(WinampClassicEqualizer PUBLIC
+    target_compile_definitions(openClassicEQ PUBLIC
         JUCE_WEB_BROWSER=0
         JUCE_USE_CURL=0
         JUCE_VST3_CAN_REPLACE_VST2=0
         JUCE_DISPLAY_SPLASH_SCREEN=0)
 
-    target_link_libraries(WinampClassicEqualizer
+    target_link_libraries(openClassicEQ
         PRIVATE
             classic_eq_core
             juce::juce_audio_processors
@@ -71,15 +71,15 @@ if(WCE_BUILD_PLUGIN)
     if(APPLE)
         # The JUCE build steps leave the bundle signatures invalid. Sign each bundle again last.
         foreach(format IN ITEMS VST3 Standalone)
-            add_custom_command(TARGET WinampClassicEqualizer_${format} POST_BUILD
-                COMMAND codesign --force --deep --sign - "$<TARGET_BUNDLE_DIR:WinampClassicEqualizer_${format}>"
+            add_custom_command(TARGET openClassicEQ_${format} POST_BUILD
+                COMMAND codesign --force --deep --sign - "$<TARGET_BUNDLE_DIR:openClassicEQ_${format}>"
                 VERBATIM)
         endforeach()
     endif()
 
     add_executable(wce_capture tools/capture.cpp)
     target_include_directories(wce_capture PRIVATE Source/Plugin Source/Core)
-    target_link_libraries(wce_capture PRIVATE WinampClassicEqualizer classic_eq_core juce::juce_audio_utils)
+    target_link_libraries(wce_capture PRIVATE openClassicEQ classic_eq_core juce::juce_audio_utils)
 endif()
 
 if(WCE_BUILD_TESTS)
@@ -106,7 +106,7 @@ if(WCE_BUILD_TESTS)
         add_executable(wce_plugin_tests Tests/PluginTests.cpp)
         target_include_directories(wce_plugin_tests PRIVATE Source/Plugin Source/Core)
         target_link_libraries(wce_plugin_tests PRIVATE
-            WinampClassicEqualizer
+            openClassicEQ
             classic_eq_core
             juce::juce_audio_processors
             juce::juce_audio_utils
