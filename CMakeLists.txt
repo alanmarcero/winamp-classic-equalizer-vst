@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(openClassicEQ VERSION 1.3.0 LANGUAGES C CXX)
+project(openClassicEQ VERSION 1.3.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -38,7 +38,8 @@ if(WCE_BUILD_PLUGIN)
         PRODUCT_NAME "openClassicEQ"
         PLUGIN_MANUFACTURER_CODE Amrc
         PLUGIN_CODE Wceq
-        FORMATS VST3 Standalone
+        FORMATS VST3 AU Standalone
+        AU_MAIN_TYPE kAudioUnitType_Effect
         VST3_CATEGORIES Fx EQ
         IS_SYNTH FALSE
         NEEDS_MIDI_INPUT FALSE
